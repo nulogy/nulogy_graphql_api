@@ -1,0 +1,23 @@
+README.md
+  s_8c2e89fb87ed0d::t_ce46f25c57b7f4 252-255,257,259,261-269,273-285,287
+.github/workflows/ci.yml
+  s_8c2e89fb87ed0d::t_ce46f25c57b7f4 1-27
+release-please-config.json
+  s_8c2e89fb87ed0d::t_73f3173ba47633 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "89a0384ff0d1d34a2f6e5952860167a2eb52c88d",
+  "prompts": {},
+  "sessions": {
+    "s_8c2e89fb87ed0d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ffebc449-d640-414b-a2bc-4cccc5c97f68",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "James Herdman <james.herdman@gmail.com>"
+    }
+  }
+}
