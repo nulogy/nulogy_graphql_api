@@ -18,7 +18,7 @@ Gem::Specification.new do |spec|
     "rubygems_mfa_required" => "true"
   }
 
-  spec.required_ruby_version = Gem::Requirement.new(">= 3.2.0")
+  spec.required_ruby_version = Gem::Requirement.new(">= 4.0")
 
   # Specify which files should be added to the gem when it is released.
   # The `git ls-files -z` loads the files in the RubyGem that have been added into git.
@@ -31,13 +31,13 @@ Gem::Specification.new do |spec|
 
   spec.add_dependency "graphql", "~> 2.3"
   spec.add_dependency "graphql-schema_comparator", "~> 1.2"
-  spec.add_dependency "rails", ">= 7.0", "< 8.1"
+  spec.add_dependency "rails", ">= 8.1.4", "< 8.2"
   spec.add_dependency "rainbow", "~> 3.1"
 
   spec.add_development_dependency "appraisal", "~> 2.5"
   spec.add_development_dependency "rake", "~> 13.2"
   spec.add_development_dependency "rspec", "~> 3.13"
-  spec.add_development_dependency "rspec-rails", ">= 6.1"
+  spec.add_development_dependency "rspec-rails", "~> 8.1"
   spec.add_development_dependency "rubocop", "~> 1.67"
   spec.add_development_dependency "rubocop-performance", "~> 1.22"
   spec.add_development_dependency "rubocop-rails", "~> 2.26"

@@ -1,4 +1,4 @@
-# rubocop:disable RSpec/SpecFilePathFormat
+# rubocop:disable-next RSpec/SpecFilePathFormat
 RSpec.describe DummyApiController, :graphql, type: :request do
   it "returns graphql response" do
     query = <<~GRAPHQL
@@ -107,4 +107,3 @@ RSpec.describe DummyApiController, :graphql, type: :request do
     Rails.application.config.consider_all_requests_local = old_val
   end
 end
-# rubocop:enable RSpec/SpecFilePathFormat

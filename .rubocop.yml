@@ -1,4 +1,4 @@
-require:
+plugins:
   - rubocop-performance
   - rubocop-rails
   - rubocop-rake
@@ -10,7 +10,7 @@ inherit_from:
 
 AllCops:
   NewCops: enable
-  TargetRubyVersion: 3.2
+  TargetRubyVersion: 4.0
 
 Gemspec/DeprecatedAttributeAssignment:
   Enabled: true
@@ -119,6 +119,10 @@ Lint/UnmodifiedReduceAccumulator:
 
 Metrics:
   Enabled: false
+
+Rails/Exit:
+  Exclude:
+    - lib/nulogy_graphql_api/tasks/**/*
 
 Rails/Output:
   Enabled: false
