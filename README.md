@@ -249,22 +249,42 @@ We treat this project as an internal "open source" project. Everyone at Nulogy i
 
 The Directly Responsible Individual (DRI) for this project is Daniel Silva.
 
-When you are happy with your changes:
+1. Create a Pull Request. Its title must follow [Conventional Commits](https://www.conventionalcommits.org/) (see [Commit messages](#commit-messages)).
+1. The [CI](.github/workflows/ci.yml) workflow runs RuboCop and RSpec against every supported Rails version. It must pass before merging.
+1. Notify the #project-nulogy-graphql-api Slack channel to get a review from the DRI.
+1. Squash-merge the PR once it's approved. The squashed commit message is the PR title, so make sure the title describes the change for the changelog.
 
-1. Write commit messages following [Conventional Commits](https://www.conventionalcommits.org/). They drive the version bump and changelog: `fix:` → patch, `feat:` → minor, `!` or a `BREAKING CHANGE:` footer → major. `feat`, `fix`, `perf` and `revert` appear in the changelog; `docs`, `chore`, `ci`, `test` etc. don't trigger a release. Don't edit `CHANGELOG.md` or `version.rb` by hand.
-1. Create a Pull Request.
-1. Notify #project-nulogy-graphql-api Slack channel to get the DRI review and merge your changes.
+Don't edit `CHANGELOG.md` or `lib/nulogy_graphql_api/version.rb` by hand. The release process updates both.
 
-### Merging Pull Requests
+### Commit messages
 
-Add a comment to the PR with the command `/integrate`. This will trigger the [Integrate](https://github.com/nulogy/nulogy_graphql_api/actions) GitHub action that runs checks (Rubocop, RSpec) and merges the code into the base branch.
+Commits on `main` drive the next version number and the changelog, so they must follow [Conventional Commits](https://www.conventionalcommits.org/): `<type>[optional scope][!]: <description>`.
+
+| Commit | Version bump | In changelog? |
+| --- | --- | --- |
+| `fix: ...` | patch (`5.0.0` → `5.0.1`) | yes |
+| `feat: ...` | minor (`5.0.0` → `5.1.0`) | yes |
+| `feat!: ...`, `fix!: ...`, or any commit with a `BREAKING CHANGE:` footer | major (`5.0.0` → `6.0.0`) | yes |
+| `perf: ...`, `revert: ...` | patch | yes |
+| `docs:`, `chore:`, `ci:`, `test:`, `refactor:`, `build:`, `style:` | none | no |
 
 ### Releasing a new version
 
-Releases are automated by [release-please](https://github.com/googleapis/release-please) (`.github/workflows/release.yml`, `release-please-config.json`, `.release-please-manifest.json`).
+Releases are automated by [release-please](https://github.com/googleapis/release-please). The configuration is in [`.github/workflows/release.yml`](.github/workflows/release.yml), `release-please-config.json` and `.release-please-manifest.json`, which records the last released version.
 
-1. Each push to `main` opens or updates a release PR that bumps `lib/nulogy_graphql_api/version.rb` and adds a `CHANGELOG.md` section generated from the conventional commits. Edit that PR's `CHANGELOG.md` to polish the notes if needed.
-2. Merging the release PR tags `vX.Y.Z`, creates a GitHub release, and publishes the gem to [RubyGems](https://rubygems.org/gems/nulogy_graphql_api) via trusted publishing (OIDC, `rubygems` environment). No API key is stored.
+1. **Release PR.** On every push to `main`, release-please reads the conventional commits since the last release. If any of them call for a release, it opens a PR titled `chore(main): release X.Y.Z`, or updates the one already open. That PR bumps `lib/nulogy_graphql_api/version.rb`, updates `.release-please-manifest.json`, and adds a section to `CHANGELOG.md`. Let it accumulate changes until you're ready to ship.
+2. **Polish (optional).** Edit `CHANGELOG.md` on the release PR's branch to reword or add context to the generated notes. Later pushes to `main` regenerate the PR, so make these edits just before merging.
+3. **Release.** Merge the release PR. release-please then tags `vX.Y.Z` and creates a GitHub release. The workflow's `publish` job checks out that tag, builds the gem, and pushes it to [RubyGems](https://rubygems.org/gems/nulogy_graphql_api) with [trusted publishing](https://guides.rubygems.org/trusted-publishing/).
+
+Trusted publishing uses a short-lived OIDC token from GitHub Actions instead of a stored API key. RubyGems only accepts it from the `release.yml` workflow running in this repository's `rubygems` GitHub environment, which is configured as a trusted publisher on the gem's RubyGems page. If you rename the workflow file or the environment, update the trusted publisher on rubygems.org to match, or publishing will fail.
+
+**To change the next version manually**, for example to force a major release, add a `Release-As: X.Y.Z` footer to a commit on `main`:
+
+```sh
+git commit --allow-empty -m "chore: release 6.0.0" -m "Release-As: 6.0.0"
+```
+
+**If publishing fails** after the tag is created, fix the cause and re-run the failed `publish` job from the Actions tab. It rebuilds from the same tag.
 
 ## License
 
