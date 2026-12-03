@@ -1,0 +1,12 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "c994e467733db4ca2da93680c8ba6dfde2f20084",
+  "packages": {
+    ".": {
+      "release-type": "ruby",
+      "package-name": "nulogy_graphql_api",
+      "version-file": "lib/nulogy_graphql_api/version.rb",
+      "include-component-in-tag": false
+    }
+  }
+}

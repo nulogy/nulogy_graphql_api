@@ -9,7 +9,7 @@ Help Nulogy applications be compliant with the [Standard on Error-handling in Gr
 Add this line to your application's Gemfile:
 
 ```ruby
-gem "nulogy_graphql_api", "3.0.1"
+gem "nulogy_graphql_api"
 ```
 
 And then execute:
@@ -237,11 +237,9 @@ expect(response).to include_graphql_error("Error message")
 
 ## Development
 
-After checking out the repo, run `bin/setup` to install dependencies. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
+Ruby is pinned in `mise.toml` (also read by CI's `ruby/setup-ruby`). Run `mise install`, then `bin/setup` to install dependencies. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
 
-To test against all supported versions of rails run `bundle exec appraisal install` and then run `bundle exec appraisal rake`.
-
-To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and tags, and push the `.gem` file to [rubygems.org](https://rubygems.org).
+To test against all supported versions of Rails run `bundle exec appraisal install` and then run `bundle exec appraisal rake`.
 
 ## Contributing
 
@@ -253,12 +251,7 @@ The Directly Responsible Individual (DRI) for this project is Daniel Silva.
 
 When you are happy with your changes:
 
-1. Add description of changes to the top of the [CHANGELOG](./CHANGELOG.md) file, under the `master (unreleased)` section subdivided into the following categories:
-    - New Features
-    - Bug Fixes
-    - Changes
-        - *prepend these with* **(Breaking)***,* **(Potentially Breaking)** *or just leave it blank in case neither applies*
-
+1. Write commit messages following [Conventional Commits](https://www.conventionalcommits.org/). They drive the version bump and changelog: `fix:` → patch, `feat:` → minor, `!` or a `BREAKING CHANGE:` footer → major. `feat`, `fix`, `perf` and `revert` appear in the changelog; `docs`, `chore`, `ci`, `test` etc. don't trigger a release. Don't edit `CHANGELOG.md` or `version.rb` by hand.
 1. Create a Pull Request.
 1. Notify #project-nulogy-graphql-api Slack channel to get the DRI review and merge your changes.
 
@@ -268,37 +261,10 @@ Add a comment to the PR with the command `/integrate`. This will trigger the [In
 
 ### Releasing a new version
 
-1. Take a look at the changes listed under `master (unreleased)` at the top of the [CHANGELOG](./CHANGELOG.md) in order to define the new version according to the rules of [Semantic Versioning](https://semver.org/).
+Releases are automated by [release-please](https://github.com/googleapis/release-please) (`.github/workflows/release.yml`, `release-please-config.json`, `.release-please-manifest.json`).
 
-
-2. Change the `version.rb` file.
-
-    ```ruby
-    module NulogyGraphqlApi
-        VERSION = "2.1.3"
-    end
-    ```
-
-
-3. Add a title to the list of changes with the new version following the format: `X.Y.Z (YYYY-MM-DD)`. Keep the `master (unreleased)` title and add _none_ underneath it. This is how the top of the changelog should look like:
-
-    ```text
-    ## master (unreleased)
-
-    _none_
-    
-    ## 2.1.3 (2023-12-06)
-    
-    **Changes**
-    * Support appraisal 2.5.x
-    * Support rake 13.1.x
-    * Support rspec 3.12.x
-   ```
-
-4. Commit these changes. Suggested commit message: `Release new version`.
-
-
-5. Go to the [Release](https://github.com/nulogy/nulogy_graphql_api/actions/workflows/gem-push.yml) GitHub action and run a new workflow. The new version will be pushed to [rubygems](https://rubygems.org/gems/nulogy_graphql_api).
+1. Each push to `main` opens or updates a release PR that bumps `lib/nulogy_graphql_api/version.rb` and adds a `CHANGELOG.md` section generated from the conventional commits. Edit that PR's `CHANGELOG.md` to polish the notes if needed.
+2. Merging the release PR tags `vX.Y.Z`, creates a GitHub release, and publishes the gem to [RubyGems](https://rubygems.org/gems/nulogy_graphql_api) via trusted publishing (OIDC, `rubygems` environment). No API key is stored.
 
 ## License
 
