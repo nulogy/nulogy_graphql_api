@@ -1,9 +1,5 @@
 # Change log
 
-## main (unreleased)
-
-_none_
-
 ## 5.1.0 (2025-05-29)
 
 **Yanked**

@@ -1,4 +1,4 @@
-# rubocop:disable RSpec/SpecFilePathFormat
+# rubocop:disable-next RSpec/SpecFilePathFormat
 RSpec.describe DummyBaseController, type: :request do
   it "returns Not Found when requesting an entity that does not exist" do
     get "/graphql_api/dummy_base/test_record_not_found"
@@ -64,4 +64,3 @@ RSpec.describe DummyBaseController, type: :request do
     Rails.application.config.consider_all_requests_local = old_val
   end
 end
-# rubocop:enable RSpec/SpecFilePathFormat

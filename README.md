@@ -9,7 +9,7 @@ Help Nulogy applications be compliant with the [Standard on Error-handling in Gr
 Add this line to your application's Gemfile:
 
 ```ruby
-gem "nulogy_graphql_api", "3.0.1"
+gem "nulogy_graphql_api"
 ```
 
 And then execute:
@@ -237,11 +237,9 @@ expect(response).to include_graphql_error("Error message")
 
 ## Development
 
-After checking out the repo, run `bin/setup` to install dependencies. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
+Ruby is pinned in `mise.toml` (also read by CI's `ruby/setup-ruby`). Run `mise install`, then `bin/setup` to install dependencies. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
 
-To test against all supported versions of rails run `bundle exec appraisal install` and then run `bundle exec appraisal rake`.
-
-To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and tags, and push the `.gem` file to [rubygems.org](https://rubygems.org).
+To test against all supported versions of Rails run `bundle exec appraisal install` and then run `bundle exec appraisal rake`.
 
 ## Contributing
 
@@ -251,54 +249,42 @@ We treat this project as an internal "open source" project. Everyone at Nulogy i
 
 The Directly Responsible Individual (DRI) for this project is Daniel Silva.
 
-When you are happy with your changes:
+1. Create a Pull Request. Its title must follow [Conventional Commits](https://www.conventionalcommits.org/) (see [Commit messages](#commit-messages)).
+1. The [CI](.github/workflows/ci.yml) workflow runs RuboCop and RSpec against every supported Rails version. It must pass before merging.
+1. Notify the #project-nulogy-graphql-api Slack channel to get a review from the DRI.
+1. Squash-merge the PR once it's approved. The squashed commit message is the PR title, so make sure the title describes the change for the changelog.
 
-1. Add description of changes to the top of the [CHANGELOG](./CHANGELOG.md) file, under the `master (unreleased)` section subdivided into the following categories:
-    - New Features
-    - Bug Fixes
-    - Changes
-        - *prepend these with* **(Breaking)***,* **(Potentially Breaking)** *or just leave it blank in case neither applies*
+Don't edit `CHANGELOG.md` or `lib/nulogy_graphql_api/version.rb` by hand. The release process updates both.
 
-1. Create a Pull Request.
-1. Notify #project-nulogy-graphql-api Slack channel to get the DRI review and merge your changes.
+### Commit messages
 
-### Merging Pull Requests
+Commits on `main` drive the next version number and the changelog, so they must follow [Conventional Commits](https://www.conventionalcommits.org/): `<type>[optional scope][!]: <description>`.
 
-Add a comment to the PR with the command `/integrate`. This will trigger the [Integrate](https://github.com/nulogy/nulogy_graphql_api/actions) GitHub action that runs checks (Rubocop, RSpec) and merges the code into the base branch.
+| Commit | Version bump | In changelog? |
+| --- | --- | --- |
+| `fix: ...` | patch (`5.0.0` → `5.0.1`) | yes |
+| `feat: ...` | minor (`5.0.0` → `5.1.0`) | yes |
+| `feat!: ...`, `fix!: ...`, or any commit with a `BREAKING CHANGE:` footer | major (`5.0.0` → `6.0.0`) | yes |
+| `perf: ...`, `revert: ...` | patch | yes |
+| `docs:`, `chore:`, `ci:`, `test:`, `refactor:`, `build:`, `style:` | none | no |
 
 ### Releasing a new version
 
-1. Take a look at the changes listed under `master (unreleased)` at the top of the [CHANGELOG](./CHANGELOG.md) in order to define the new version according to the rules of [Semantic Versioning](https://semver.org/).
+Releases are automated by [release-please](https://github.com/googleapis/release-please). The configuration is in [`.github/workflows/release.yml`](.github/workflows/release.yml), `release-please-config.json` and `.release-please-manifest.json`, which records the last released version.
 
+1. **Release PR.** On every push to `main`, release-please reads the conventional commits since the last release. If any of them call for a release, it opens a PR titled `chore(main): release X.Y.Z`, or updates the one already open. That PR bumps `lib/nulogy_graphql_api/version.rb`, updates `.release-please-manifest.json`, and adds a section to `CHANGELOG.md`. Let it accumulate changes until you're ready to ship.
+2. **Polish (optional).** Edit `CHANGELOG.md` on the release PR's branch to reword or add context to the generated notes. Later pushes to `main` regenerate the PR, so make these edits just before merging.
+3. **Release.** Merge the release PR. release-please then tags `vX.Y.Z` and creates a GitHub release. The workflow's `publish` job checks out that tag, builds the gem, and pushes it to [RubyGems](https://rubygems.org/gems/nulogy_graphql_api) with [trusted publishing](https://guides.rubygems.org/trusted-publishing/).
 
-2. Change the `version.rb` file.
+Trusted publishing uses a short-lived OIDC token from GitHub Actions instead of a stored API key. RubyGems only accepts it from the `release.yml` workflow running in this repository's `rubygems` GitHub environment, which is configured as a trusted publisher on the gem's RubyGems page. If you rename the workflow file or the environment, update the trusted publisher on rubygems.org to match, or publishing will fail.
 
-    ```ruby
-    module NulogyGraphqlApi
-        VERSION = "2.1.3"
-    end
-    ```
+**To change the next version manually**, for example to force a major release, add a `Release-As: X.Y.Z` footer to a commit on `main`:
 
+```sh
+git commit --allow-empty -m "chore: release 6.0.0" -m "Release-As: 6.0.0"
+```
 
-3. Add a title to the list of changes with the new version following the format: `X.Y.Z (YYYY-MM-DD)`. Keep the `master (unreleased)` title and add _none_ underneath it. This is how the top of the changelog should look like:
-
-    ```text
-    ## master (unreleased)
-
-    _none_
-    
-    ## 2.1.3 (2023-12-06)
-    
-    **Changes**
-    * Support appraisal 2.5.x
-    * Support rake 13.1.x
-    * Support rspec 3.12.x
-   ```
-
-4. Commit these changes. Suggested commit message: `Release new version`.
-
-
-5. Go to the [Release](https://github.com/nulogy/nulogy_graphql_api/actions/workflows/gem-push.yml) GitHub action and run a new workflow. The new version will be pushed to [rubygems](https://rubygems.org/gems/nulogy_graphql_api).
+**If publishing fails** after the tag is created, fix the cause and re-run the failed `publish` job from the Actions tab. It rebuilds from the same tag.
 
 ## License
 

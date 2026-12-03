@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+---
+
+# On every push to main, release-please opens (or updates) a release PR that
+# bumps lib/nulogy_graphql_api/version.rb and CHANGELOG.md from conventional commits.
+# Merging that PR tags the release and publishes the gem to RubyGems.
+name: Release
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+# Serialize runs so a delayed run can never race a newer one to create or publish a release.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - uses: googleapis/release-please-action@v4
+        id: release
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  publish:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    # Must match the environment named in the gem's RubyGems trusted publisher.
+    environment: rubygems
+    permissions:
+      contents: read
+      id-token: write # OIDC token for RubyGems trusted publishing
+    steps:
+      # Build from the release tag, not the triggering push, so the gem matches the tag.
+      # Having the tag locally also makes `rake release` skip its git push (the tag
+      # already exists on GitHub, so pushing it again would fail the job).
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/tags/${{ needs.release-please.outputs.tag_name }}
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - uses: rubygems/release-gem@v1
